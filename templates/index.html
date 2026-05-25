@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BankMonitor — Secure Account Registration</title>
+  <meta name="description" content="Register your bank account for real-time payment monitoring, fraud detection, and instant SMS alerts.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    /* ─────────────────────────────────────────────────────────────────────────
+       STEP 1 — LANDING PAGE LAYOUT
+    ───────────────────────────────────────────────────────────────────────── */
+    .page-wrapper {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem 1rem;
+      position: relative; z-index: 1;
+      gap: 5rem;
+    }
+    .hero-side { max-width: 500px; flex: 1; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .35rem .9rem;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.3);
+      border-radius: 100px;
+      font-size: .78rem; font-weight: 600; color: var(--accent-cyan);
+      margin-bottom: 1.5rem; letter-spacing: .05em;
+    }
+    .hero-title {
+      font-size: 3.4rem; font-weight: 900; line-height: 1.05; margin-bottom: 1.2rem;
+      background: linear-gradient(135deg, #0B3C5D 0%, #1D9BF0 60%, #06b6d4 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-desc { font-size: 1rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 2.2rem; }
+    .feature-list { display: flex; flex-direction: column; gap: .75rem; }
+    .feature-item {
+      display: flex; align-items: center; gap: .85rem;
+      padding: .75rem 1.1rem;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: .875rem; color: var(--text-secondary);
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .feature-item:hover { background: var(--bg-glass-hover); border-color: rgba(59,130,246,0.3); transform: translateX(4px); }
+    .feature-item span.icon { font-size: 1.25rem; width: 1.5rem; text-align: center; }
+    .feature-item strong { color: var(--text-primary); }
+
+    /* ─── Form card ─── */
+    .form-card {
+      width: 100%; max-width: 480px;
+      padding: 2.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      background: rgba(8,16,36,0.92);
+      backdrop-filter: blur(24px);
+      box-shadow: var(--shadow-card), 0 0 80px rgba(59,130,246,0.08);
+      color: #ffffff;
+      /* Step 1 animation support */
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .form-card.slide-out {
+      transform: translateX(-60px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .form-card h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: .3rem; color: #ffffff; }
+    .form-card .subtitle { font-size: .875rem; color: #94a3b8; margin-bottom: 2rem; }
+    .form-card .form-label { color: #cbd5e1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-full { grid-column: 1/-1; }
+    .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+    .already-link { text-align: center; font-size: .85rem; color: var(--text-muted); margin-top: 1rem; }
+    .already-link a { color: var(--accent-blue); text-decoration: none; font-weight: 600; }
+    .already-link a:hover { text-decoration: underline; }
+
+    /* ─── Quick Login Widget ─── */
+    .quick-login {
+      background: rgba(59,130,246,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      margin-top: 1.5rem;
+    }
+    .quick-login p { font-size: .82rem; color: var(--text-secondary); margin-bottom: .6rem; font-weight: 600; }
+    .input-prefix-wrap { position: relative; }
+    .input-prefix {
+      position: absolute; left:.85rem; top:50%; transform:translateY(-50%);
+      font-size: .9rem; color: var(--text-muted); pointer-events:none;
+    }
+    .input-prefix ~ .form-input { padding-left: 2.2rem; }
+
+    /* ─── View Button ─── */
+    #viewDashboardBtn {
+      position: relative; overflow: hidden;
+    }
+    #viewDashboardBtn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transform: scale(0);
+      animation: rippleEffect 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleEffect {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    @media(max-width:960px) {
+      .page-wrapper { flex-direction: column; gap: 2.5rem; }
+      .hero-side { text-align: center; }
+      .hero-title { font-size: 2.4rem; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────────
+       STEP 2 — FULL-SCREEN IMMERSIVE UNLOCK OVERLAY
+    ───────────────────────────────────────────────────────────────────────── */
+    #loginOverlay {
+      position: fixed; inset: 0;
+      z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(160deg, #020817 0%, #060e21 40%, #0a1428 100%);
+      /* Entry animation */
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 0.45s cubic-bezier(0.4,0,0.2,1), transform 0.45s cubic-bezier(0.4,0,0.2,1);
+      pointer-events: none;
+    }
+    #loginOverlay.show {
+      opacity: 1; transform: scale(1); pointer-events: all;
+    }
+    #loginOverlay.hide {
+      opacity: 0; transform: scale(0.96) translateY(-20px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* ─── Unlock overlay grid ─── */
+    .unlock-bg-grid {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .unlock-bg-grid svg {
+      width: 100%; height: 100%; opacity: 0.04;
+    }
+    /* Radial glow */
+    .unlock-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 60% 55% at 50% 42%, rgba(59,130,246,0.18) 0%, transparent 70%);
+    }
+    /* Animated aurora rings */
+    .aurora-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      animation: auroraExpand 3s ease-out infinite;
+    }
+    .aurora-ring:nth-child(1) { width: 200px; height: 200px; border-color: rgba(59,130,246,0.3); animation-delay: 0s; }
+    .aurora-ring:nth-child(2) { width: 340px; height: 340px; border-color: rgba(99,102,241,0.2); animation-delay: 0.8s; }
+    .aurora-ring:nth-child(3) { width: 500px; height: 500px; border-color: rgba(6,182,212,0.12); animation-delay: 1.6s; }
+    @keyframes auroraExpand {
+      0%   { transform: translate(-50%,-50%) scale(0.7); opacity: 0; }
+      30%  { opacity: 1; }
+      100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0; }
+    }
+
+    /* ─── PIN Modal Box ─── */
+    #pinModalBox {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 380px;
+      padding: 2.5rem 2rem 1.5rem;
+      background: rgba(10,20,45,0.7);
+      border: 1px solid rgba(59,130,246,0.18);
+      border-radius: 28px;
+      backdrop-filter: blur(32px);
+      box-shadow: 0 0 80px rgba(59,130,246,0.15), 0 40px 80px rgba(0,0,0,0.5);
+      text-align: center;
+      transition: transform 0.5s cubic-bezier(0.34,1.56,.64,1), box-shadow 0.5s ease, border-color 0.5s ease;
+    }
+    #pinModalBox.success-zoom {
+      transform: scale(1.04);
+      box-shadow: 0 0 100px rgba(16,185,129,0.4), 0 0 0 2px rgba(16,185,129,0.3);
+      border-color: rgba(16,185,129,0.5);
+    }
+    #pinModalBox.shake {
+      animation: pinShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes pinShake {
+      10%,90%  { transform: translateX(-6px); }
+      20%,80%  { transform: translateX(8px); }
+      30%,50%,70% { transform: translateX(-10px); }
+      40%,60%  { transform: translateX(10px); }
+    }
+
+    /* ─── Lock Icon ─── */
+    .lock-icon-wrap {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 60%, #06b6d4 100%);
+      display: inline-flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 0 0 0 rgba(59,130,246,0.5);
+      animation: lockGlow 2.5s ease-in-out infinite;
+      position: relative;
+      overflow: visible;
+    }
+    @keyframes lockGlow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.4), 0 8px 32px rgba(59,130,246,0.25); }
+      50%    { box-shadow: 0 0 0 14px rgba(59,130,246,0), 0 8px 40px rgba(59,130,246,0.4); }
+    }
+
+    /* ─── SVG Lock that opens on success ─── */
+    .lock-svg { width: 36px; height: 36px; stroke: #fff; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .lock-shackle {
+      transition: transform 0.6s cubic-bezier(0.34,1.56,0.64,1), stroke 0.3s ease;
+      transform-origin: 50% 45%;
+    }
+    .lock-icon-wrap.unlocked .lock-shackle {
+      transform: rotate(-35deg) translateX(-4px) translateY(-3px);
+      stroke: #34d399;
+    }
+    .lock-icon-wrap.unlocked {
+      background: linear-gradient(135deg, #065f46 0%, #059669 60%, #34d399 100%);
+      animation: unlockPulse 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes unlockPulse {
+      0%  { transform: scale(1); }
+      40% { transform: scale(1.25); }
+      70% { transform: scale(0.9); }
+      100%{ transform: scale(1); }
+    }
+
+    /* ─── PIN Dots ─── */
+    .unlock-dots-row {
+      display: flex; gap: 1.1rem; justify-content: center;
+      margin: 1.4rem 0 0.5rem;
+    }
+    .unlock-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,0.2);
+      background: transparent;
+      transition: all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .unlock-dot.filled {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 16px rgba(59,130,246,0.7);
+      transform: scale(1.2);
+    }
+    .unlock-dot.error {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      box-shadow: 0 0 16px rgba(239,68,68,0.7);
+    }
+    .unlock-dot.success {
+      background: #34d399;
+      border-color: #34d399;
+      box-shadow: 0 0 16px rgba(52,211,153,0.7);
+    }
+
+    /* ─── Keypad ─── */
+    .unlock-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .65rem;
+      max-width: 300px;
+      margin: 1.5rem auto 0;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .unlock-keypad.disabled { opacity: 0.4; pointer-events: none; }
+    .kp-key {
+      aspect-ratio: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.34,1.56,0.64,1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .kp-key:hover:not(.kp-empty) {
+      background: rgba(59,130,246,0.2);
+      border-color: rgba(59,130,246,0.5);
+      transform: scale(1.08);
+      box-shadow: 0 0 20px rgba(59,130,246,0.2);
+    }
+    .kp-key:active:not(.kp-empty) {
+      transform: scale(0.9);
+      background: rgba(59,130,246,0.4);
+      transition: all 0.08s;
+    }
+    .kp-key.kp-empty { border-color: transparent; background: transparent; pointer-events: none; cursor: default; }
+    .kp-key.kp-del { border-color: rgba(239,68,68,0.15); }
+    .kp-key.kp-del:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); }
+    .kp-num { font-size: 1.5rem; font-weight: 700; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+    .kp-sub { font-size: .5rem; letter-spacing: .14em; color: rgba(255,255,255,0.4); margin-top: 1px; }
+
+    /* Ripple on tap */
+    .kp-key .kp-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      transform: scale(0);
+      animation: kpRipple 0.5s linear;
+      pointer-events: none;
+    }
+    @keyframes kpRipple { to { transform: scale(4); opacity: 0; } }
+
+    /* ─────────────────────────────────────────────────────────────────────────
+       STEP 3 — SUCCESS / UNLOCK ANIMATION
+    ───────────────────────────────────────────────────────────────────────── */
+    #unlockSuccessUI {
+      text-align: center;
+      padding: 1rem 0 1.5rem;
+    }
+
+    /* Particle burst canvas */
+    #particleBurst {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10001;
+    }
+
+    /* Spinning ring during verify */
+    .verify-ring {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      border: 3px solid rgba(59,130,246,0.2);
+      border-top-color: var(--accent-blue);
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1.2rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* SVG checkmark drawing */
+    .check-svg-wrap {
+      width: 70px; height: 70px; margin: 0 auto 1rem;
+    }
+    .check-svg-wrap svg {
+      width: 100%; height: 100%;
+    }
+    .check-circle {
+      stroke: #34d399; stroke-width: 2.5; fill: none;
+      stroke-dasharray: 166; stroke-dashoffset: 166;
+      stroke-linecap: round;
+      animation: drawCircle 0.6s cubic-bezier(0.65,0,0.45,1) 0.2s forwards;
+    }
+    .check-tick {
+      stroke: #34d399; stroke-width: 2.5; fill: none;
+      stroke-dasharray: 48; stroke-dashoffset: 48;
+      stroke-linecap: round; stroke-linejoin: round;
+      animation: drawTick 0.35s cubic-bezier(0.65,0,0.45,1) 0.7s forwards;
+    }
+    @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+    @keyframes drawTick   { to { stroke-dashoffset: 0; } }
+
+    .unlock-success-label {
+      font-size: 1.1rem; font-weight: 800; color: #34d399;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeUpIn 0.4s ease 0.9s forwards;
+    }
+    .unlock-success-sub {
+      font-size: .82rem; color: rgba(255,255,255,0.5);
+      opacity: 0;
+      animation: fadeUpIn 0.4s ease 1.1s forwards;
+    }
+    @keyframes fadeUpIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────────
+       STEP 4 — TRANSITION OVERLAY (blur-to-clear sweep)
+    ───────────────────────────────────────────────────────────────────────── */
+    .transition-overlay {
+      position: fixed; inset: 0;
+      z-index: 10000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1);
+      /* Layered gradient for premium sweep feel */
+      background: linear-gradient(160deg, #020817 0%, #0a1428 100%);
+    }
+    .transition-overlay.active {
+      opacity: 1; pointer-events: all;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────────
+       PIN header typography
+    ───────────────────────────────────────────────────────────────────────── */
+    .unlock-title {
+      font-size: 1.3rem; font-weight: 800; color: #fff; margin: 0 0 .3rem;
+      letter-spacing: -0.01em;
+    }
+    .unlock-acct {
+      font-size: .82rem; color: rgba(255,255,255,0.4); font-family: 'Space Grotesk', monospace;
+      letter-spacing: .06em;
+    }
+    .unlock-hint {
+      font-size: .78rem; color: rgba(255,255,255,0.3);
+      margin-top: .6rem; min-height: 1.2em;
+    }
+    .unlock-hint.error-msg { color: #f87171; font-weight: 700; animation: hintShake 0.4s both; }
+    @keyframes hintShake {
+      10%,90%  { transform: translateX(-3px); }
+      20%,80%  { transform: translateX(4px); }
+      30%,50%,70% { transform: translateX(-5px); }
+      40%,60%  { transform: translateX(5px); }
+    }
+
+    .pin-cancel-link {
+      font-size: .8rem; color: rgba(255,255,255,0.3);
+      cursor: pointer; margin-top: 1.8rem; display: inline-block;
+      transition: color 0.2s;
+    }
+    .pin-cancel-link:hover { color: rgba(255,255,255,0.6); }
+  </style>
+</head>
+<body>
+
+<!-- ── Floating Particles Canvas ── -->
+<canvas id="particles" style="position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;"></canvas>
+
+<!-- ════════ PAGE WRAPPER ════════ -->
+<div class="page-wrapper" id="pageWrapper">
+
+  <!-- ── Hero Side ── -->
+  <div class="hero-side">
+    <div class="hero-badge">
+      <span class="live-dot"></span> Real-Time Monitoring Active
+    </div>
+    <h1 class="hero-title">Bank<br>Monitor<span style="color:#06b6d4;">.</span></h1>
+    <p class="hero-desc">
+      Secure your finances with instant transaction alerts, AI-powered fraud detection,
+      emergency account freeze — and a beautiful live dashboard, all in one place.
+    </p>
+    <div class="feature-list">
+      <div class="feature-item">
+        <span class="icon">🔔</span>
+        <div><strong>Instant SMS Alerts</strong> — every debit triggers an immediate notification</div>
+      </div>
+      <div class="feature-item">
+        <span class="icon">🛡️</span>
+        <div><strong>6-Rule Fraud Detection</strong> — high amount, rapid fire, odd hours &amp; more</div>
+      </div>
+      <div class="feature-item">
+        <span class="icon">🧊</span>
+        <div><strong>Emergency Freeze</strong> — one click blocks all outgoing payments instantly</div>
+      </div>
+      <div class="feature-item">
+        <span class="icon">📊</span>
+        <div><strong>Analytics Dashboard</strong> — live charts, payment breakdown, audit trail</div>
+      </div>
+      <div class="feature-item">
+        <span class="icon">💬</span>
+        <div><strong>SMS Inbox</strong> — review all simulated alerts in one glance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Form Card ── -->
+  <div class="form-card" id="formCard">
+    <h2>Register Account</h2>
+    <p class="subtitle">Set up real-time monitoring for your bank account</p>
+
+    <form id="registerForm" autocomplete="off">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label" for="name">Full Name</label>
+          <input class="form-input" type="text" id="name" name="name" placeholder="Harinath S" required>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label" for="account_number">Account Number</label>
+          <input class="form-input" type="text" id="account_number" name="account_number"
+            placeholder="1234567890" required pattern="\d{6,20}" title="6–20 digit account number">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="upi_id">UPI ID</label>
+          <input class="form-input" type="text" id="upi_id" name="upi_id" placeholder="name@upi" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone_number">Phone Number</label>
+          <input class="form-input" type="tel" id="phone_number" name="phone_number"
+            placeholder="+91 9876543210" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+          <input class="form-input" type="email" id="email" name="email" placeholder="you@email.com">
+        </div>
+      </div>
+
+      <div id="registerAlert" class="alert-box"></div>
+      <div class="divider"></div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-full" id="registerBtn">
+        <span id="registerBtnText">🚀 Activate Monitoring</span>
+        <span id="registerSpinner" class="spinner hidden"></span>
+      </button>
+    </form>
+
+    <!-- ── Quick Login ── -->
+    <div class="quick-login">
+      <p>Already registered? Jump to your dashboard:</p>
+      <div class="flex gap-2">
+        <input class="form-input" type="text" id="loginAcct" placeholder="Enter account number"
+          style="font-size:.85rem;padding:.5rem .85rem;"
+          onkeydown="if(event.key==='Enter') goToDashboard()">
+        <!-- Step 1: View button with ripple -->
+        <button class="btn btn-outline btn-sm" id="viewDashboardBtn"
+          onclick="handleViewClick(event)" style="white-space:nowrap;">View →</button>
+      </div>
+    </div>
+
+    <p class="already-link mt-3">
+      <a href="/dashboard">Open Dashboard →</a>
+    </p>
+  </div>
+
+</div><!-- /page-wrapper -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     STEP 2 — FULL-SCREEN IMMERSIVE UNLOCK SCREEN
+═══════════════════════════════════════════════════════════════════════════════ -->
+<div id="loginOverlay" role="dialog" aria-modal="true" aria-label="Unlock Dashboard">
+
+  <!-- Background ambiance -->
+  <div class="unlock-bg-grid" aria-hidden="true">
+    <!-- Animated grid SVG -->
+    <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(59,130,246,1)" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+    </svg>
+  </div>
+  <div class="unlock-glow" aria-hidden="true"></div>
+  <!-- Aurora rings -->
+  <div aria-hidden="true">
+    <div class="aurora-ring"></div>
+    <div class="aurora-ring"></div>
+    <div class="aurora-ring"></div>
+  </div>
+
+  <!-- ── PIN Modal ── -->
+  <div id="pinModalBox">
+
+    <!-- Phase: PIN Entry -->
+    <div id="pinEntryPhase">
+      <!-- Lock Icon (animated) -->
+      <div class="lock-icon-wrap" id="lockIconWrap">
+        <svg class="lock-svg" viewBox="0 0 24 24" id="lockSvg">
+          <!-- Shackle (top arc) -->
+          <path class="lock-shackle" id="lockShackle"
+            d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          <!-- Body -->
+          <rect x="5" y="11" width="14" height="11" rx="2" ry="2" fill="none"/>
+          <!-- Keyhole -->
+          <circle cx="12" cy="16" r="1" fill="white"/>
+        </svg>
+      </div>
+
+      <h3 class="unlock-title" id="pinEntryTitle">Unlock Dashboard</h3>
+      <p class="unlock-acct" id="loginAcctDisplay">•••• •••• ••••</p>
+
+      <!-- PIN Dots -->
+      <div class="unlock-dots-row" id="loginPinDots">
+        <div class="unlock-dot" id="ld0"></div>
+        <div class="unlock-dot" id="ld1"></div>
+        <div class="unlock-dot" id="ld2"></div>
+        <div class="unlock-dot" id="ld3"></div>
+      </div>
+
+      <!-- Hint / Error line -->
+      <div class="unlock-hint" id="loginHintMsg">Enter your 4-digit PIN</div>
+
+      <!-- ── Google Pay-style Keypad ── -->
+      <div class="unlock-keypad" id="loginKeypad">
+        <div class="kp-key" onclick="loginKey('1', this)" id="kp1">
+          <span class="kp-num">1</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('2', this)" id="kp2">
+          <span class="kp-num">2</span>
+          <span class="kp-sub">ABC</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('3', this)" id="kp3">
+          <span class="kp-num">3</span>
+          <span class="kp-sub">DEF</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('4', this)" id="kp4">
+          <span class="kp-num">4</span>
+          <span class="kp-sub">GHI</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('5', this)" id="kp5">
+          <span class="kp-num">5</span>
+          <span class="kp-sub">JKL</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('6', this)" id="kp6">
+          <span class="kp-num">6</span>
+          <span class="kp-sub">MNO</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('7', this)" id="kp7">
+          <span class="kp-num">7</span>
+          <span class="kp-sub">PQRS</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('8', this)" id="kp8">
+          <span class="kp-num">8</span>
+          <span class="kp-sub">TUV</span>
+        </div>
+        <div class="kp-key" onclick="loginKey('9', this)" id="kp9">
+          <span class="kp-num">9</span>
+          <span class="kp-sub">WXYZ</span>
+        </div>
+        <div class="kp-key kp-empty"></div>
+        <div class="kp-key" onclick="loginKey('0', this)" id="kp0">
+          <span class="kp-num">0</span>
+          <span class="kp-sub">+</span>
+        </div>
+        <div class="kp-key kp-del" onclick="loginBackspace(this)" id="kpDel" title="Delete">
+          <span style="font-size:1.3rem; color: rgba(239,68,68,0.8);">⌫</span>
+        </div>
+      </div>
+
+      <span class="pin-cancel-link" onclick="closeLoginOverlay()" id="cancelLink">Cancel</span>
+    </div><!-- /pinEntryPhase -->
+
+
+    <!-- ════ STEP 3 — UNLOCK SUCCESS ANIMATION ════ -->
+    <div id="unlockSuccessUI" style="display:none;">
+
+      <!-- Spinner during "verifying..." -->
+      <div class="verify-ring" id="verifyRing"></div>
+      <p style="color:rgba(255,255,255,0.5); font-size:.85rem; margin-bottom:1rem;" id="verifyText">Verifying PIN…</p>
+
+      <!-- SVG Checkmark (drawn after verify) -->
+      <div class="check-svg-wrap" id="checkSvgWrap" style="display:none;">
+        <svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+          <circle class="check-circle" cx="26" cy="26" r="24"/>
+          <path class="check-tick" d="M14 26.2l7.5 7.5 16.5-16.5"/>
+        </svg>
+      </div>
+
+      <p class="unlock-success-label" id="successLabel" style="display:none;">Unlocked Successfully</p>
+      <p class="unlock-success-sub" id="successSub" style="display:none;">Taking you to your dashboard…</p>
+    </div>
+
+  </div><!-- /pinModalBox -->
+</div><!-- /loginOverlay -->
+
+
+<!-- ════ STEP 4 — TRANSITION OVERLAY ════ -->
+<div id="transitionOverlay" class="transition-overlay"></div>
+
+<!-- Particle burst canvas (for Step 3 success effect) -->
+<canvas id="particleBurst"></canvas>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+const lp = {
+  account:   '',
+  pinBuffer: '',
+  isLocked:  false
+};
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('expired')) showToast('🔒 Session Expired', 'Automatically logged out due to inactivity.', 'error');
+  if (params.get('locked'))  showToast('🚫 Account Locked', 'Too many failed PIN attempts.', 'error');
+
+  const saved = localStorage.getItem('monitored_account');
+  if (saved) document.getElementById('loginAcct').value = saved;
+
+  initParticles();
+});
+
+
+/* ══════════════════════════════════════
+   STEP 1 — ACCOUNT ENTRY + RIPPLE
+══════════════════════════════════════ */
+function handleViewClick(e) {
+  // Ripple effect
+  const btn = document.getElementById('viewDashboardBtn');
+  const rect = btn.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+  btn.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+
+  // Small delay then slide out form and open overlay
+  setTimeout(() => {
+    goToDashboard();
+  }, 180);
+}
+
+function goToDashboard() {
+  const acct = document.getElementById('loginAcct').value.trim();
+  if (!acct) { showToast('Error', 'Please enter your account number', 'error'); return; }
+
+  lp.account   = acct;
+  lp.pinBuffer = '';
+
+  // Reset UI state
+  resetUnlockUI();
+
+  // Slide out form card (Step 1 → Step 2 transition)
+  const formCard = document.getElementById('formCard');
+  formCard.classList.add('slide-out');
+
+  // Show overlay after tiny delay
+  setTimeout(() => {
+    const overlay = document.getElementById('loginOverlay');
+    overlay.classList.remove('hide');
+    overlay.classList.add('show');
+  }, 250);
+}
+
+function resetUnlockUI() {
+  // Show PIN entry, hide success
+  document.getElementById('pinEntryPhase').style.display = '';
+  document.getElementById('unlockSuccessUI').style.display = 'none';
+
+  // Reset dots
+  updateLoginDots();
+  ['ld0','ld1','ld2','ld3'].forEach(id => {
+    const d = document.getElementById(id);
+    d.classList.remove('error','success');
+  });
+
+  // Reset lock icon
+  document.getElementById('lockIconWrap').classList.remove('unlocked');
+  document.getElementById('pinModalBox').classList.remove('success-zoom', 'shake');
+
+  // Reset hint
+  const hint = document.getElementById('loginHintMsg');
+  hint.textContent = 'Enter your 4-digit PIN';
+  hint.className   = 'unlock-hint';
+
+  // Enabled keypad
+  document.getElementById('loginKeypad').classList.remove('disabled');
+
+  // Acct display
+  document.getElementById('loginAcctDisplay').textContent =
+    lp.account.slice(0,2) + ' •••• •••• ' + lp.account.slice(-2);
+}
+
+function closeLoginOverlay() {
+  const overlay = document.getElementById('loginOverlay');
+  overlay.classList.add('hide');
+  overlay.classList.remove('show');
+
+  // Animate form card back in
+  setTimeout(() => {
+    document.getElementById('formCard').classList.remove('slide-out');
+  }, 300);
+
+  setTimeout(() => overlay.classList.remove('hide'), 400);
+}
+
+
+/* ══════════════════════════════════════
+   STEP 2 — KEYPAD INTERACTION
+══════════════════════════════════════ */
+function loginKey(num, el) {
+  if (lp.pinBuffer.length >= 4 || lp.isLocked) return;
+
+  // Ripple on key
+  if (el) addKeyRipple(el);
+
+  lp.pinBuffer += num;
+  updateLoginDots();
+
+  if (lp.pinBuffer.length === 4) {
+    setTimeout(submitLogin, 280);
+  }
+}
+
+function addKeyRipple(el) {
+  const rip = document.createElement('span');
+  rip.className = 'kp-ripple';
+  const rect = el.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  rip.style.cssText = `width:${size}px;height:${size}px;left:${rect.width/2-size/2}px;top:${rect.height/2-size/2}px`;
+  el.appendChild(rip);
+  rip.addEventListener('animationend', () => rip.remove());
+}
+
+function loginBackspace(el) {
+  if (lp.isLocked) return;
+  if (el) addKeyRipple(el);
+  lp.pinBuffer = lp.pinBuffer.slice(0, -1);
+  updateLoginDots();
+  // Clear error on backspace
+  const hint = document.getElementById('loginHintMsg');
+  if (hint.classList.contains('error-msg')) {
+    hint.textContent = 'Enter your 4-digit PIN';
+    hint.className   = 'unlock-hint';
+    ['ld0','ld1','ld2','ld3'].forEach(id => document.getElementById(id).classList.remove('error'));
+  }
+}
+
+function updateLoginDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`ld${i}`).classList.toggle('filled', i < lp.pinBuffer.length);
+  }
+}
+
+
+/* ══════════════════════════════════════
+   LOGIN API CALL
+══════════════════════════════════════ */
+async function submitLogin() {
+  const keypad = document.getElementById('loginKeypad');
+  keypad.classList.add('disabled');
+
+  try {
+    const res  = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ account_number: lp.account, pin: lp.pinBuffer })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      // ✅ SUCCESS → run Step 3 unlock animation
+      localStorage.setItem('monitored_account', lp.account);
+      localStorage.setItem('session_start', Date.now());
+      runUnlockSuccessAnimation();
+
+    } else {
+      // ❌ FAILURE
+      runPinErrorAnimation(data.error || 'Incorrect PIN. Try again.', data.locked);
+    }
+
+  } catch (err) {
+    runPinErrorAnimation('Connection error. Check server.');
+    keypad.classList.remove('disabled');
+  }
+}
+
+
+/* ══════════════════════════════════════
+   STEP 3 — UNLOCK ANIMATION SEQUENCE
+══════════════════════════════════════ */
+function runUnlockSuccessAnimation() {
+  // 1. Lock icon opens
+  const lockWrap = document.getElementById('lockIconWrap');
+  lockWrap.classList.add('unlocked');
+
+  // 2. Dots turn green
+  ['ld0','ld1','ld2','ld3'].forEach(id => {
+    const d = document.getElementById(id);
+    d.classList.remove('filled','error');
+    d.classList.add('success');
+  });
+
+  // 3. Modal success glow
+  document.getElementById('pinModalBox').classList.add('success-zoom');
+
+  // 4. After 400ms switch to success UI
+  setTimeout(() => {
+    document.getElementById('pinEntryPhase').style.display = 'none';
+    const sui = document.getElementById('unlockSuccessUI');
+    sui.style.display = 'block';
+
+    // 5. After 600ms show checkmark + fire particles
+    setTimeout(() => {
+      document.getElementById('verifyRing').style.display    = 'none';
+      document.getElementById('verifyText').style.display    = 'none';
+      document.getElementById('checkSvgWrap').style.display  = 'block';
+      document.getElementById('successLabel').style.display  = 'block';
+      document.getElementById('successSub').style.display    = 'block';
+
+      // Particle burst 🎉
+      fireParticleBurst();
+
+      // 6. After 1.3s → Step 4 transition
+      setTimeout(() => {
+        triggerDashboardTransition();
+      }, 1350);
+
+    }, 620);
+  }, 400);
+}
+
+function runPinErrorAnimation(message, locked = false) {
+  // Red dots
+  ['ld0','ld1','ld2','ld3'].forEach(id => {
+    const d = document.getElementById(id);
+    d.classList.remove('filled');
+    d.classList.add('error');
+  });
+
+  // Shake modal
+  const modal = document.getElementById('pinModalBox');
+  modal.classList.add('shake');
+  modal.addEventListener('animationend', () => modal.classList.remove('shake'), { once: true });
+
+  // Show error hint
+  const hint = document.getElementById('loginHintMsg');
+  hint.textContent = locked ? '🔒 Account locked. Too many attempts.' : `❌ ${message}`;
+  hint.className = 'unlock-hint error-msg';
+
+  // Re-enable after delay
+  setTimeout(() => {
+    lp.pinBuffer = '';
+    updateLoginDots();
+    ['ld0','ld1','ld2','ld3'].forEach(id => document.getElementById(id).classList.remove('error'));
+    if (!locked) {
+      document.getElementById('loginKeypad').classList.remove('disabled');
+      hint.textContent = 'Enter your 4-digit PIN';
+      hint.className = 'unlock-hint';
+    }
+  }, 900);
+}
+
+
+/* ══════════════════════════════════════
+   STEP 3b — PARTICLE BURST
+══════════════════════════════════════ */
+function fireParticleBurst() {
+  const canvas = document.getElementById('particleBurst');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const cx = canvas.width  / 2;
+  const cy = canvas.height / 2;
+
+  const colors = ['#3b82f6','#34d399','#f59e0b','#a78bfa','#06b6d4','#fff','#f87171'];
+  const particles = [];
+
+  for (let i = 0; i < 90; i++) {
+    const angle  = Math.random() * Math.PI * 2;
+    const speed  = 3 + Math.random() * 8;
+    const radius = 3 + Math.random() * 5;
+    particles.push({
+      x: cx, y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: radius,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      gravity: 0.18 + Math.random() * 0.1,
+      decay: 0.018 + Math.random() * 0.012,
+    });
+  }
+
+  let frame;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    particles.forEach(p => {
+      if (p.alpha <= 0) return;
+      alive = true;
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.vy += p.gravity;
+      p.alpha -= p.decay;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      ctx.restore();
+    });
+    if (alive) frame = requestAnimationFrame(animate);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  animate();
+}
+
+
+/* ══════════════════════════════════════
+   STEP 4 — DASHBOARD TRANSITION
+══════════════════════════════════════ */
+function triggerDashboardTransition() {
+  const overlay = document.getElementById('transitionOverlay');
+  overlay.classList.add('active');
+
+  // Navigate after overlay fully covers screen
+  setTimeout(() => {
+    window.location.href = `/dashboard?account=${lp.account}`;
+  }, 480);
+}
+
+
+/* ══════════════════════════════════════
+   PARTICLE BACKGROUND (Landing Page)
+══════════════════════════════════════ */
+function initParticles() {
+  const c = document.getElementById('particles');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let W, H, pts = [];
+  function resize() { W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 70; i++) pts.push({
+    x: Math.random() * 2200 - 100, y: Math.random() * 1400,
+    vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .2,
+    r: Math.random() * 1.8 + .4, a: Math.random() * .5 + .1
+  });
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10;
+      if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(96,165,250,${p.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function showToast(title, body, type = 'info') {
+  const icons = { info: 'ℹ️', success: '✅', error: '❌', fraud: '⚠️' };
+  const el = document.createElement('div');
+  el.className = `toast${type === 'fraud' ? ' fraud' : ''}`;
+  el.innerHTML = `<div class="toast-icon">${icons[type] || 'ℹ️'}</div>
+    <div><div class="toast-title">${title}</div><div class="toast-body">${body}</div></div>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 350); }, 5000);
+}
+
+
+/* ══════════════════════════════════════
+   REGISTER FORM
+══════════════════════════════════════ */
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn     = document.getElementById('registerBtn');
+  const spinner = document.getElementById('registerSpinner');
+  const btnText = document.getElementById('registerBtnText');
+  const alertEl = document.getElementById('registerAlert');
+
+  btn.disabled = true;
+  spinner.classList.remove('hidden');
+  btnText.style.opacity = '.4';
+  alertEl.style.display = 'none';
+
+  const payload = {
+    name:           document.getElementById('name').value.trim(),
+    account_number: document.getElementById('account_number').value.trim(),
+    upi_id:         document.getElementById('upi_id').value.trim(),
+    phone_number:   document.getElementById('phone_number').value.trim(),
+    email:          document.getElementById('email').value.trim(),
+  };
+
+  btnText.textContent = '🔗 Linking to Bank...';
+
+  try {
+    const res  = await fetch('/api/register', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      alertEl.className = 'alert-box success';
+      alertEl.innerHTML = `✅ <strong>Bank Linked!</strong> Registration complete. Now log in to continue.`;
+      alertEl.style.display = 'block';
+      showToast('Registration Successful!', 'Use the dashboard login to enter.', 'success');
+      document.getElementById('loginAcct').value = payload.account_number;
+      btn.classList.add('hidden');
+    } else {
+      alertEl.className = 'alert-box error';
+      alertEl.textContent = `❌ ${data.error || 'Registration failed'}`;
+      alertEl.style.display = 'block';
+      btn.disabled = false;
+      spinner.classList.add('hidden');
+      btnText.style.opacity = '1';
+      btnText.textContent = '🚀 Activate Monitoring';
+    }
+  } catch (err) {
+    alertEl.className = 'alert-box error';
+    alertEl.textContent = '❌ Network error. Is the server running?';
+    alertEl.style.display = 'block';
+    btn.disabled = false;
+    spinner.classList.add('hidden');
+    btnText.style.opacity = '1';
+  }
+});
+</script>
+</body>
+</html>

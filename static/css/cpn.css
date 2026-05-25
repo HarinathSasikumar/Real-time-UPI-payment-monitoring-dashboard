@@ -1,0 +1,65 @@
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHANGE UPI PIN — Full-Screen 3-Step Modal Styles
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cpn-overlay {
+  position: fixed; inset: 0; z-index: 11000;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #020817 0%, #060e21 40%, #0a1428 100%);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cpn-overlay.active { opacity: 1; pointer-events: all; }
+.cpn-bg-glow {
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 65% 55% at 50% 40%, rgba(59,130,246,0.14) 0%, transparent 70%);
+}
+.cpn-card {
+  position:relative; z-index:2; width:100%; max-width:380px; margin:1rem;
+  padding:2.2rem 2rem 1.5rem; background:rgba(10,20,45,0.75);
+  border:1px solid rgba(59,130,246,0.2); border-radius:24px; backdrop-filter:blur(28px);
+  box-shadow:0 0 60px rgba(59,130,246,0.12),0 32px 64px rgba(0,0,0,0.5);
+  text-align:center; transition:border-color 0.4s ease,box-shadow 0.4s ease,transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  transform: scale(0.95);
+}
+.cpn-overlay.active .cpn-card {
+  transform: scale(1);
+}
+.cpn-card.shake { animation:cpnShake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes cpnShake { 10%,90%{transform:translateX(-5px);} 20%,80%{transform:translateX(7px);} 30%,50%,70%{transform:translateX(-9px);} 40%,60%{transform:translateX(9px);} }
+.cpn-card.success-glow { border-color:rgba(52,211,153,0.4); box-shadow:0 0 80px rgba(52,211,153,0.25),0 32px 64px rgba(0,0,0,0.5); }
+.cpn-icon-wrap { width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 1rem;animation:cpnIconPulse 2.5s ease-in-out infinite; }
+@keyframes cpnIconPulse { 0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,0.4),0 6px 24px rgba(59,130,246,0.2);} 50%{box-shadow:0 0 0 12px rgba(59,130,246,0),0 8px 32px rgba(59,130,246,0.35);} }
+.cpn-step-label { font-size:.72rem;font-weight:700;letter-spacing:.1em;color:rgba(59,130,246,0.7);text-transform:uppercase;margin:0 0 .4rem; }
+.cpn-title { font-size:1.2rem;font-weight:800;color:#fff;margin:0 0 .3rem; }
+.cpn-subtitle { font-size:.82rem;color:rgba(255,255,255,0.4);margin:0 0 1.3rem;line-height:1.5; }
+.cpn-dots-row { display:flex;gap:1rem;justify-content:center;margin:0 0 .5rem; }
+.cpn-dot { width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,0.18);background:transparent;transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1); }
+.cpn-dot.filled { background:#3b82f6;border-color:#3b82f6;box-shadow:0 0 14px rgba(59,130,246,0.65);transform:scale(1.25); }
+.cpn-dot.error  { background:#ef4444;border-color:#ef4444;box-shadow:0 0 14px rgba(239,68,68,0.6); }
+.cpn-dot.success{ background:#34d399;border-color:#34d399;box-shadow:0 0 14px rgba(52,211,153,0.65); }
+.cpn-hint { font-size:.78rem;color:rgba(255,255,255,0.32);min-height:1.2em;margin-bottom:.25rem; transition: color 0.2s;}
+.cpn-hint.error { color:#f87171;font-weight:700; }
+.cpn-hint.warn  { color:#fbbf24;font-weight:600; }
+.cpn-keypad { display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;max-width:290px;margin:1.2rem auto 0; transition: opacity 0.25s;}
+.cpn-keypad.disabled { opacity:0.35;pointer-events:none; }
+.cpn-key { aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);cursor:pointer;transition:all 0.16s cubic-bezier(0.34,1.56,0.64,1);user-select:none;position:relative;overflow:hidden; }
+.cpn-key:hover:not(.cpn-empty) { background:rgba(59,130,246,0.18);border-color:rgba(59,130,246,0.45);transform:scale(1.09); }
+.cpn-key:active:not(.cpn-empty){ transform:scale(0.89);background:rgba(59,130,246,0.38);transition:all 0.07s; }
+.cpn-key.cpn-empty { border-color:transparent;background:transparent;pointer-events:none; }
+.cpn-key.cpn-del   { border-color:rgba(239,68,68,0.15); }
+.cpn-key.cpn-del:hover { background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.38); }
+.cpn-knum { font-size:1.4rem;font-weight:700;color:#fff;font-family:sans-serif;line-height:1; }
+.cpn-ksub { font-size:.48rem;letter-spacing:.13em;color:rgba(255,255,255,0.38);margin-top:1px; }
+.cpn-attempts { display:inline-block;margin:.6rem auto 0;padding:.28rem .75rem;border-radius:100px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);font-size:.72rem;font-weight:700;color:#fbbf24;letter-spacing:.04em; }
+.cpn-attempts.locked-badge { background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.35);color:#f87171; }
+.cpn-cancel-link { font-size:.78rem;color:rgba(255,255,255,0.28);cursor:pointer;transition:color 0.2s;display:inline-block;padding:.25rem; }
+.cpn-cancel-link:hover { color:rgba(255,255,255,0.6); }
+.cpn-success-ring { width:72px;height:72px;background:rgba(52,211,153,0.1);border:2px solid rgba(52,211,153,0.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin:0 auto .5rem;animation:cpnSuccessPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes cpnSuccessPop { from{transform:scale(0.5);opacity:0;} to{transform:scale(1);opacity:1;} }
+.cpn-check-circle { stroke:#34d399;stroke-width:2.5;fill:none;stroke-dasharray:166;stroke-dashoffset:166;stroke-linecap:round;animation:cpnDrawCircle 0.55s cubic-bezier(0.65,0,0.45,1) 0.15s forwards; }
+.cpn-check-tick { stroke:#34d399;stroke-width:2.5;fill:none;stroke-dasharray:48;stroke-dashoffset:48;stroke-linecap:round;stroke-linejoin:round;animation:cpnDrawTick 0.35s cubic-bezier(0.65,0,0.45,1) 0.65s forwards; }
+@keyframes cpnDrawCircle { to{stroke-dashoffset:0;} }
+@keyframes cpnDrawTick   { to{stroke-dashoffset:0;} }
+#changePinCard { transition:transform 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease; }
+#changePinCard:hover { transform:translateY(-2px);border-color:rgba(59,130,246,0.5) !important;box-shadow:0 8px 32px rgba(59,130,246,0.15); }
